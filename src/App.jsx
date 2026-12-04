@@ -1577,9 +1577,11 @@ function App() {
   })
 
   useEffect(() => {
-    // Both GitHub Pages apps live on the same origin. No PII in query strings.
-    if (new URLSearchParams(window.location.search).get('onlyone-import') !== '1' || !window.opener) return
-    const trustedOrigin = window.location.origin
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('onlyone-import') !== '1' || !window.opener) return
+    const trustedOrigin = params.get('from') === 'winter-voca-sites'
+      ? 'https://winter-voca.slimcloth16.chatgpt.site'
+      : window.location.origin
     const receive = (event) => {
       const data = event.data
       if (event.origin !== trustedOrigin || event.source !== window.opener ||
@@ -1593,6 +1595,7 @@ function App() {
         !/^\d{4}-\d{2}-\d{2}$/.test(item.examDate))) return
       setImportedBatch(data)
       setView('allBatch')
+      event.source.postMessage({ type: 'ONLYONE_VOCA_RECEIVED_V1', nonce: data.nonce }, trustedOrigin)
     }
     window.addEventListener('message', receive)
     window.opener.postMessage({ type: 'ONLYONE_VOCA_READY_V1' }, trustedOrigin)
