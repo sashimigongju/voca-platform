@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
+import { validateImport, resolveImportNames, importDisplayName } from './exam-import.js'
 
 const dataModules = import.meta.glob('./data/*.json', {
   eager: false,
@@ -1093,6 +1094,7 @@ function AllBooksBatchPage({
   onChange,
   onHome,
   importedBatch,
+  failedBookIds,
 }) {
   const [students, setStudents] = useState(() => [
     makeAllBookStudent(1),
@@ -1109,40 +1111,36 @@ function AllBooksBatchPage({
   // Imported days are resolved to real category entries; invalid ranges never print.
   useEffect(() => {
     if (!importedBatch || consumedImport.current === importedBatch.nonce) return
-    if (importedBatch.students.some(item => !books[item.bookId]?.entries?.length)) return
-    const normalize = (value) => String(value || '')
-      .replace(/\s+/g, '').toLowerCase()
-      .replace(/^day0*(\d+)$/i, (_, n) => 'day' + Number(n))
-    const aliases = {
-      neunglyulBase: {
-        '접사에따른혼동어휘': '접사에따른혼동어휘1',
-        'ly,s가붙은혼동어휘': '능률ly,s가붙은혼동어휘',
-      },
+    const reject = (message) => {
+      consumedImport.current = importedBatch.nonce
+      onChange([])
+      setStatus(message)
+      replyToImport(importedBatch, 'ONLYONE_VOCA_ERROR_V1', { message: '시험지 생성에 실패했어요. 보카 플랫폼의 오류 안내를 확인해 주세요.' })
     }
+    if (importedBatch.students.some(item => failedBookIds.includes(item.bookId))) {
+      reject('필요한 단어장을 불러오지 못했습니다. 페이지를 새로 열어 다시 시도해 주세요.')
+      return
+    }
+    if (importedBatch.students.some(item => !books[item.bookId]?.entries?.length)) return
     const unknown = []
     const mapped = importedBatch.students.map((item, index) => {
       const book = books[item.bookId]
-      const entries = book.entries
-      const names = item.names.map(name => {
-        const wanted = aliases[item.bookId]?.[normalize(name)] || normalize(name)
-        const matched = entries.find(entry => normalize(entry.name) === wanted)
-        if (!matched) unknown.push(item.name + ' · ' + book.name + ' · ' + name)
-        return matched?.name
-      }).filter(Boolean)
+      const resolved = resolveImportNames(item.bookId, item.names, book.entries)
+      for (const name of resolved.unknown) unknown.push(item.name + ' · ' + book.name + ' · ' + name)
       return {
         ...makeAllBookStudent(index + 1),
-        name: item.name,
+        name: importDisplayName(item, importedBatch.students),
         examDate: item.examDate,
         bookId: item.bookId,
-        names: getOrderedNames([...new Set(names)], entries),
+        names: resolved.names,
         questionCount: String(QUESTIONS_PER_PAGE),
       }
     })
-    consumedImport.current = importedBatch.nonce
-    if (unknown.length) {
-      setStatus('단어장에 없는 범위가 있어 가져오기를 중단했습니다: ' + unknown.join(', '))
+    if (unknown.length || mapped.some(item => !item.names.length)) {
+      reject('단어장에 없는 범위가 있어 가져오기를 중단했습니다: ' + unknown.join(', '))
       return
     }
+    consumedImport.current = importedBatch.nonce
     setStudents(mapped)
     setNextId(mapped.length + 1)
     const groups = mapped.map(student => {
@@ -1162,9 +1160,15 @@ function AllBooksBatchPage({
         questions: makeQuestions(words, student.questionCount, direction, order),
       }
     })
-    onChange(makeDocuments(groups, [], includeAnswers))
+    const generated = makeDocuments(groups, [], includeAnswers)
+    if (groups.some(group => !group.questions.length) || !generated.length) {
+      reject('출제할 단어가 없는 범위가 있습니다. 범위를 다시 확인해 주세요.')
+      return
+    }
+    onChange(generated)
     setStatus(mapped.length + '개 학생·교재 시험지를 생성했습니다. 범위를 확인한 뒤 한 번에 인쇄 / PDF를 눌러 주세요.')
-  }, [importedBatch, books, onChange, includeAnswers, direction, order])
+    replyToImport(importedBatch, 'ONLYONE_VOCA_GENERATED_V1', { count: mapped.length })
+  }, [importedBatch, books, failedBookIds, onChange, includeAnswers, direction, order])
   const active = students.find((student) => student.id === activeId)
   const activeBook = active ? books[active.bookId] : null
 
@@ -1561,12 +1565,22 @@ function SelectionDialog({ entries, student, onClose, onApply }) {
   )
 }
 
+function replyToImport(data, type, extra = {}) {
+  if (!window.opener || !data?.nonce) return
+  const params = new URLSearchParams(window.location.search)
+  const origin = params.get('from') === 'winter-voca-sites'
+    ? 'https://winter-voca.slimcloth16.chatgpt.site'
+    : window.location.origin
+  window.opener.postMessage({ type, nonce: data.nonce, ...extra }, origin)
+}
+
 function App() {
   const [view, setView] = useState('home')
   const [bookId, setBookId] = useState('onlyone')
   const [importedBatch, setImportedBatch] = useState(null)
   const [books, setBooks] = useState(BOOKS)
   const [loadingBookIds, setLoadingBookIds] = useState([])
+  const [failedBookIds, setFailedBookIds] = useState([])
   const [documents, setDocuments] = useState({
     allBatch: [],
     onlyone: { single: [], batch: [] },
@@ -1582,20 +1596,22 @@ function App() {
     const trustedOrigin = params.get('from') === 'winter-voca-sites'
       ? 'https://winter-voca.slimcloth16.chatgpt.site'
       : window.location.origin
+    let accepted = false
     const receive = (event) => {
       const data = event.data
       if (event.origin !== trustedOrigin || event.source !== window.opener ||
-          data?.type !== 'ONLYONE_VOCA_DATA_V1' || !Array.isArray(data.students) ||
-          !data.nonce || data.students.length < 1 || data.students.length > 100) return
-      if (data.students.some(item =>
-        !item || typeof item.name !== 'string' || item.name.length > 50 ||
-        !Object.prototype.hasOwnProperty.call(BOOKS, item.bookId) ||
-        !Array.isArray(item.names) || !item.names.length || item.names.length > 80 ||
-        item.names.some(x => typeof x !== 'string' || x.length > 90) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(item.examDate))) return
+          data?.type !== 'ONLYONE_VOCA_DATA_V1' || accepted) return
+      if (!validateImport(data, BOOKS)) {
+        if (typeof data.nonce === 'string' && data.nonce.length <= 128) {
+          event.source.postMessage({ type: 'ONLYONE_VOCA_ERROR_V1', nonce: data.nonce,
+            message: '학생·교재·날짜·범위 형식이 올바르지 않습니다.' }, trustedOrigin)
+        }
+        return
+      }
+      accepted = true
       setImportedBatch(data)
       setView('allBatch')
-      event.source.postMessage({ type: 'ONLYONE_VOCA_RECEIVED_V1', nonce: data.nonce }, trustedOrigin)
+      event.source.postMessage({ type: 'ONLYONE_VOCA_RECEIVED_V1', nonce: data.nonce, stage: 'received' }, trustedOrigin)
     }
     window.addEventListener('message', receive)
     window.opener.postMessage({ type: 'ONLYONE_VOCA_READY_V1' }, trustedOrigin)
@@ -1610,7 +1626,7 @@ function App() {
         view === 'books' || view === 'allBatch'
           ? Object.keys(BOOKS)
           : [bookId]
-      ).filter((id) => books[id]?.entries?.length === 0)
+      ).filter((id) => books[id]?.entries?.length === 0 && !failedBookIds.includes(id))
       if (idsToLoad.length === 0) return
 
       setLoadingBookIds(idsToLoad)
@@ -1618,6 +1634,7 @@ function App() {
       try {
         const loadedBooks = await Promise.all(
           idsToLoad.map(async (id) => {
+            try {
             const rawData = await DATA_LOADER[id]()
             const entries =
               id === 'onlyone'
@@ -1627,15 +1644,22 @@ function App() {
                   : id === 'priorityBeginner'
                     ? makeBeginnerEntries(rawData)
                   : makeNeunglyulEntries(rawData)
+            if (!entries.length) throw new Error('Empty book')
             return [id, entries]
+            } catch (error) {
+              console.error('단어장 데이터를 불러오지 못했습니다.', id, error)
+              return [id, null]
+            }
           }),
         )
         if (ignored) return
 
+        const failed = loadedBooks.filter(([, entries]) => !entries).map(([id]) => id)
+        if (failed.length) setFailedBookIds(current => [...new Set([...current, ...failed])])
         setBooks((current) => ({
           ...current,
           ...Object.fromEntries(
-            loadedBooks.map(([id, entries]) => [
+            loadedBooks.filter(([, entries]) => entries).map(([id, entries]) => [
               id,
               { ...current[id], entries },
             ]),
@@ -1656,7 +1680,7 @@ function App() {
     return () => {
       ignored = true
     }
-  }, [bookId, books, view])
+  }, [bookId, books, view, failedBookIds])
 
   const book = books[bookId]
   const currentDocuments =
@@ -1745,6 +1769,7 @@ function App() {
         {view === 'allBatch' && (
           <AllBooksBatchPage
             importedBatch={importedBatch}
+            failedBookIds={failedBookIds}
             books={books}
             loadingBookIds={loadingBookIds}
             documents={documents.allBatch}
