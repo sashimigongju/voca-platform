@@ -1,6 +1,6 @@
 {
   "book": "온리원보카",
-  "totalWords": 3944,
+  "totalWords": 4004,
   "days": {
     "Day1": [
       {
@@ -3785,6 +3785,306 @@
     ],
     "Day9": [
       {
+        "id": 3945,
+        "word": "immune system",
+        "meaning": "면역 체계"
+      },
+      {
+        "id": 3946,
+        "word": "in a different light",
+        "meaning": "다른 관점에서"
+      },
+      {
+        "id": 3947,
+        "word": "light",
+        "meaning": "빛, 관점"
+      },
+      {
+        "id": 3948,
+        "word": "in a good light",
+        "meaning": "유리한 입장에서"
+      },
+      {
+        "id": 3949,
+        "word": "in a row",
+        "meaning": "잇달아[연이어]"
+      },
+      {
+        "id": 3950,
+        "word": "successively",
+        "meaning": "연속하여"
+      },
+      {
+        "id": 3951,
+        "word": "consecutively",
+        "meaning": "연속하여[연속적으로]"
+      },
+      {
+        "id": 3952,
+        "word": "in a sense",
+        "meaning": "어떤 의미로는"
+      },
+      {
+        "id": 3953,
+        "word": "keep A from B",
+        "meaning": "A가 B하지 못하게 하다"
+      },
+      {
+        "id": 3954,
+        "word": "prevent A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3955,
+        "word": "stop A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3956,
+        "word": "ban A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3957,
+        "word": "prohibit A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3958,
+        "word": "inhibit A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3959,
+        "word": "hinder A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3960,
+        "word": "discourage A from B",
+        "meaning": "A가 B하는 것을 막다"
+      },
+      {
+        "id": 3961,
+        "word": "keep in mind",
+        "meaning": "~를 염두에 두다"
+      },
+      {
+        "id": 3962,
+        "word": "keep out",
+        "meaning": "차단하다"
+      },
+      {
+        "id": 3963,
+        "word": "keep track of N",
+        "meaning": "N을 기록하다, N을 추적하다"
+      },
+      {
+        "id": 3964,
+        "word": "keep up with N",
+        "meaning": "N을 따라가다, N과 계속 연락하다"
+      },
+      {
+        "id": 3965,
+        "word": "lead to N",
+        "meaning": "N으로 이어지다 [N을 초래하다]"
+      },
+      {
+        "id": 3966,
+        "word": "lead O OC",
+        "meaning": "O를 OC하게 이끌다"
+      },
+      {
+        "id": 3967,
+        "word": "bring about N",
+        "meaning": "N을 야기하다 [초래하다]"
+      },
+      {
+        "id": 3968,
+        "word": "trigger",
+        "meaning": "야기하다[초래하다]"
+      },
+      {
+        "id": 3969,
+        "word": "spark",
+        "meaning": "야기하다[초래하다]"
+      },
+      {
+        "id": 3970,
+        "word": "result in N",
+        "meaning": "N을 야기하다 [초래하다]"
+      },
+      {
+        "id": 3971,
+        "word": "look after N",
+        "meaning": "N을 돌보다"
+      },
+      {
+        "id": 3972,
+        "word": "take care of N",
+        "meaning": "N을 돌보다"
+      },
+      {
+        "id": 3973,
+        "word": "look around",
+        "meaning": "둘러보다"
+      },
+      {
+        "id": 3974,
+        "word": "look at",
+        "meaning": "N을 (유심히) 보다"
+      },
+      {
+        "id": 3975,
+        "word": "look for N",
+        "meaning": "N을 찾다"
+      },
+      {
+        "id": 3976,
+        "word": "look forward to N",
+        "meaning": "N을 학수고대하다"
+      },
+      {
+        "id": 3977,
+        "word": "make a difference",
+        "meaning": "변화를 가져오다, 중요하다"
+      },
+      {
+        "id": 3978,
+        "word": "make fun of N",
+        "meaning": "N을 놀리다"
+      },
+      {
+        "id": 3979,
+        "word": "tease",
+        "meaning": "놀리다[조롱하다]"
+      },
+      {
+        "id": 3980,
+        "word": "make it",
+        "meaning": "성공하다"
+      },
+      {
+        "id": 3981,
+        "word": "make sense",
+        "meaning": "타당하다[이치에 맞다]"
+      },
+      {
+        "id": 3982,
+        "word": "make sense of N",
+        "meaning": "N을 이해하다"
+      },
+      {
+        "id": 3983,
+        "word": "more or less",
+        "meaning": "거의, 약[대략]"
+      },
+      {
+        "id": 3984,
+        "word": "name after N",
+        "meaning": "N의 이름을 따서 짓다"
+      },
+      {
+        "id": 3985,
+        "word": "name tag",
+        "meaning": "이름표[명찰]"
+      },
+      {
+        "id": 3986,
+        "word": "navy force",
+        "meaning": "해군"
+      },
+      {
+        "id": 3987,
+        "word": "air force",
+        "meaning": "공군"
+      },
+      {
+        "id": 3988,
+        "word": "the army",
+        "meaning": "육군"
+      },
+      {
+        "id": 3989,
+        "word": "naval",
+        "meaning": "해군의"
+      },
+      {
+        "id": 3990,
+        "word": "no longer",
+        "meaning": "더 이상 ~아닌"
+      },
+      {
+        "id": 3991,
+        "word": "old saying",
+        "meaning": "속담"
+      },
+      {
+        "id": 3992,
+        "word": "proverb",
+        "meaning": "속담"
+      },
+      {
+        "id": 3993,
+        "word": "on a daily basis",
+        "meaning": "날마다[매일]"
+      },
+      {
+        "id": 3994,
+        "word": "on a first-come, first-served basis",
+        "meaning": "N 때문에"
+      },
+      {
+        "id": 3995,
+        "word": "on account of N",
+        "meaning": "N 때문에"
+      },
+      {
+        "id": 3996,
+        "word": "due to N",
+        "meaning": "N 때문에"
+      },
+      {
+        "id": 3997,
+        "word": "owing to N",
+        "meaning": "N 때문에"
+      },
+      {
+        "id": 3998,
+        "word": "because of N",
+        "meaning": "N 때문에"
+      },
+      {
+        "id": 3999,
+        "word": "on one’s own",
+        "meaning": "혼자서[자력으로"
+      },
+      {
+        "id": 4000,
+        "word": "pay off",
+        "meaning": "이익이 되다"
+      },
+      {
+        "id": 4001,
+        "word": "pay off N",
+        "meaning": "N을 갚다"
+      },
+      {
+        "id": 4002,
+        "word": "per N",
+        "meaning": "~당[~마다]"
+      },
+      {
+        "id": 4003,
+        "word": "per capita",
+        "meaning": "1인당"
+      },
+      {
+        "id": 4004,
+        "word": "public health",
+        "meaning": "공중 보건[대중의 건강]"
+      },
+      {
         "id": 754,
         "word": "public school",
         "meaning": "공립학교"
@@ -3836,7 +4136,7 @@
       },
       {
         "id": 764,
-        "word": "right before \nN/S V",
+        "word": "right before N/S V",
         "meaning": "~ 직전에"
       },
       {
